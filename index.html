@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時間外労働手当申請システム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- ログイン画面 -->
+        <div id="login-screen" class="screen active">
+            <div class="container">
+                <div class="login-container">
+                    <div class="card">
+                        <div class="card__body">
+                            <h1>時間外労働手当申請システム</h1>
+                            <form id="login-form">
+                                <div class="form-group">
+                                    <label for="employee-id" class="form-label">職員番号</label>
+                                    <input type="text" id="employee-id" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="password" class="form-label">パスワード</label>
+                                    <input type="password" id="password" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn--primary btn--full-width">ログイン</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- パスワード変更画面 -->
+        <div id="password-change-screen" class="screen hidden">
+            <div class="container">
+                <div class="card">
+                    <div class="card__body">
+                        <h2>パスワード変更</h2>
+                        <p class="text-warning">初回ログインのため、パスワードを変更してください。</p>
+                        <form id="password-change-form">
+                            <div class="form-group">
+                                <label for="new-password" class="form-label">新しいパスワード（4桁以上）</label>
+                                <input type="password" id="new-password" class="form-control" minlength="4" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password" class="form-label">パスワード確認</label>
+                                <input type="password" id="confirm-password" class="form-control" minlength="4" required>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--full-width">変更</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 職員マイページ -->
+        <div id="employee-dashboard" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h1>マイページ</h1>
+                    <div class="header-actions">
+                        <span id="user-name" class="user-name"></span>
+                        <button id="logout-btn" class="btn btn--outline btn--sm">ログアウト</button>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>現在の申請状況</h3>
+                            <div id="application-status" class="application-list">
+                                <!-- 申請状況が動的に表示される -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>操作メニュー</h3>
+                            <div class="menu-buttons">
+                                <button id="new-application-btn" class="btn btn--primary btn--full-width">新規申請</button>
+                                <button id="application-history-btn" class="btn btn--secondary btn--full-width">申請履歴</button>
+                                <button id="change-password-btn" class="btn btn--outline btn--full-width">パスワード変更</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新規申請画面 -->
+        <div id="new-application-screen" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h2>新規申請</h2>
+                    <button id="back-to-dashboard" class="btn btn--outline btn--sm">戻る</button>
+                </header>
+
+                <div class="card">
+                    <div class="card__body">
+                        <form id="application-form">
+                            <div class="form-group">
+                                <label for="application-date" class="form-label">申請日</label>
+                                <input type="date" id="application-date" class="form-control" required>
+                            </div>
+                            
+                            <div class="time-inputs">
+                                <div class="form-group">
+                                    <label for="start-time" class="form-label">開始時刻</label>
+                                    <div class="time-input-group">
+                                        <select id="start-hour" class="form-control">
+                                            <!-- 時間オプション -->
+                                        </select>
+                                        <span>:</span>
+                                        <select id="start-minute" class="form-control">
+                                            <option value="00">00</option>
+                                            <option value="15">15</option>
+                                            <option value="30">30</option>
+                                            <option value="45">45</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="end-time" class="form-label">終了時刻</label>
+                                    <div class="time-input-group">
+                                        <select id="end-hour" class="form-control">
+                                            <!-- 時間オプション -->
+                                        </select>
+                                        <span>:</span>
+                                        <select id="end-minute" class="form-control">
+                                            <option value="00">00</option>
+                                            <option value="15">15</option>
+                                            <option value="30">30</option>
+                                            <option value="45">45</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">申請労働時間: <span id="calculated-hours">0時間0分</span></label>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="commander" class="form-label">指揮命令者</label>
+                                <input type="text" id="commander" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="work-content" class="form-label">業務内容</label>
+                                <textarea id="work-content" class="form-control" rows="3" required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="reason" class="form-label">所定労働時間内にできない理由（具体的に）</label>
+                                <textarea id="reason" class="form-control" rows="3" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn--primary btn--full-width">確認</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 申請確認画面 -->
+        <div id="application-confirm-screen" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h2>申請内容確認</h2>
+                </header>
+
+                <div class="card">
+                    <div class="card__body">
+                        <div id="confirm-details" class="confirm-details">
+                            <!-- 確認内容が動的に表示される -->
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="back-to-form" class="btn btn--outline">戻る</button>
+                            <button id="submit-application" class="btn btn--primary">申請</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 申請履歴画面 -->
+        <div id="application-history-screen" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h2>申請履歴</h2>
+                    <button id="back-to-dashboard-history" class="btn btn--outline btn--sm">戻る</button>
+                </header>
+
+                <div class="card">
+                    <div class="card__body">
+                        <div id="history-list" class="history-list">
+                            <!-- 履歴が動的に表示される -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 部署責任者画面 -->
+        <div id="manager-dashboard" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h1>部署責任者画面</h1>
+                    <div class="header-actions">
+                        <span id="manager-name" class="user-name"></span>
+                        <button id="manager-logout-btn" class="btn btn--outline btn--sm">ログアウト</button>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>部署申請状況</h3>
+                            <div id="department-status" class="status-summary">
+                                <!-- 部署の申請状況統計 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>操作メニュー</h3>
+                            <div class="menu-buttons">
+                                <button id="approval-status-btn" class="btn btn--primary btn--full-width">承認状況確認</button>
+                                <button id="approval-history-btn" class="btn btn--secondary btn--full-width">承認履歴</button>
+                                <button id="manager-change-password-btn" class="btn btn--outline btn--full-width">パスワード変更</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 承認状況確認画面 -->
+        <div id="approval-status-screen" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h2>承認状況確認</h2>
+                    <button id="back-to-manager-dashboard" class="btn btn--outline btn--sm">戻る</button>
+                </header>
+
+                <div class="card">
+                    <div class="card__body">
+                        <div id="pending-applications" class="pending-applications">
+                            <!-- 承認待ち申請が動的に表示される -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 総務課管理者画面 -->
+        <div id="admin-dashboard" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h1>総務課管理画面</h1>
+                    <div class="header-actions">
+                        <span id="admin-name" class="user-name"></span>
+                        <button id="admin-logout-btn" class="btn btn--outline btn--sm">ログアウト</button>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>操作メニュー</h3>
+                            <div class="menu-buttons">
+                                <button id="approval-confirm-btn" class="btn btn--primary btn--full-width">承認確定</button>
+                                <button id="approval-search-btn" class="btn btn--secondary btn--full-width">承認状況確認</button>
+                                <button id="user-management-btn" class="btn btn--secondary btn--full-width">職員番号管理</button>
+                                <button id="system-management-btn" class="btn btn--outline btn--full-width">システム管理</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 承認確定画面 -->
+        <div id="approval-confirm-screen" class="screen hidden">
+            <div class="container">
+                <header class="header">
+                    <h2>承認確定</h2>
+                    <button id="back-to-admin-dashboard" class="btn btn--outline btn--sm">戻る</button>
+                </header>
+
+                <div class="card">
+                    <div class="card__body">
+                        <div class="form-actions">
+                            <button id="search-approved" class="btn btn--secondary">承認済み申請を検索</button>
+                            <button id="confirm-all" class="btn btn--primary">一括確定</button>
+                        </div>
+                        
+                        <div id="approved-applications" class="approved-applications">
+                            <!-- 承認済み申請が動的に表示される -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- モーダル -->
+        <div id="modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">タイトル</h3>
+                    <button id="modal-close" class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- モーダル内容 -->
+                </div>
+                <div class="modal-footer" id="modal-footer">
+                    <!-- モーダルフッター -->
+                </div>
+            </div>
+        </div>
+
+        <!-- メッセージ表示 -->
+        <div id="message" class="message hidden">
+            <span id="message-text"></span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
